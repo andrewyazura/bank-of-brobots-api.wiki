@@ -68,3 +68,5 @@ def downgrade():
     new_type.drop(op.get_bind(), checkfirst=False)
 
 ```
+
+Source: [link](https://stackoverflow.com/a/14845740/11375394)
