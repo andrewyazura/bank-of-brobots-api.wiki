@@ -14,6 +14,6 @@ register_adapter(IPv4Address, lambda a: AsIs(repr(a.exploded)))
 This code registers an adapter from `IPv4Address` to a string that contains the IP address.
 The resulting string is later stored as `postgresql.INET` type.
 
-### Source
+## Source
 
 Article on [gaganpreet.in](https://gaganpreet.in/posts/sqlalchemy-cant-adapt-type/)
