@@ -1,9 +1,9 @@
 One of the biggest problems I encountered with Alembic's automatically generated migrations was how it works with Enum types.
-When downgrading, Alembic doesn't delete the Enum type and therefore when you try to upgrade again, you get a `type exists` error.
+When downgrading, Alembic doesn't delete the Enum type, and therefore when you try to upgrade again, you get a `type exists` error.
 
 ## Creating Enum type
 
-This is how Alembic generates Enum column:
+This is how Alembic generates the Enum column:
 
 ```python
 def upgrade():
@@ -29,7 +29,7 @@ def downgrade():
 
 ## Editing Enum types
 
-To edit Enum type you have to manually define old and new types and edit column's type.
+To edit Enum type you have to manually define old and new types and edit the column's type.
 
 On upgrade:
 * create `new_type`
@@ -69,4 +69,6 @@ def downgrade():
 
 ```
 
-Source: [link](https://stackoverflow.com/a/14845740/11375394)
+### Source
+
+StackOverflow answer: [link](https://stackoverflow.com/a/14845740/11375394)
