@@ -32,6 +32,60 @@ def downgrade():
 To edit Enum type you have to manually define old and new types and edit the column's type.
 
 On upgrade:
+* create `tmp_type`
+* alter column to use `tmp_type`
+* drop `old_type`
+* create `new_type`
+* alter column to use `new_type`
+* drop `tmp_type`
+
+On downgrade:
+* create `tmp_type`
+* alter column to use `tmp_type`
+* drop `new_type`
+* create `old_type`
+* alter column to use `old_type`
+* drop `tmp_type`
+
+```python
+old_type = postgresql.ENUM(
+    "Active", "Deleted", "Restricted", name="externalapplicationstatus"
+)
+new_type = postgresql.ENUM("Active", "Restricted", name="externalapplicationstatus")
+tmp_type = postgresql.ENUM("Active", "Deleted", "Restricted", name="tmptype")
+
+
+def upgrade():
+    tmp_type.create(op.get_bind(), checkfirst=False)
+    op.execute(
+        "ALTER TABLE external_applications ALTER COLUMN status TYPE tmptype USING status::text::tmptype"
+    )
+    old_type.drop(op.get_bind(), checkfirst=False)
+    new_type.create(op.get_bind(), checkfirst=False)
+    op.execute(
+        "ALTER TABLE external_applications ALTER COLUMN status TYPE externalapplicationstatus USING status::text::externalapplicationstatus"
+    )
+    tmp_type.drop(op.get_bind(), checkfirst=False)
+
+
+def downgrade():
+    tmp_type.create(op.get_bind(), checkfirst=False)
+    op.execute(
+        "ALTER TABLE external_applications ALTER COLUMN status TYPE tmptype USING status::text::tmptype"
+    )
+    new_type.drop(op.get_bind(), checkfirst=False)
+    old_type.create(op.get_bind(), checkfirst=False)
+    op.execute(
+        "ALTER TABLE external_applications ALTER COLUMN status TYPE externalapplicationstatus USING status::text::externalapplicationstatus"
+    )
+    tmp_type.drop(op.get_bind(), checkfirst=False)
+```
+
+## Replacing Enum types
+
+To replace the Enum type with another Enum type with a different name, it's enough to create a new type and alter the column to use it.
+
+On upgrade:
 * create `new_type`
 * set columns type to `new_type`
 * drop `old_type`
